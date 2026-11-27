@@ -136,7 +136,7 @@ const D=[
 ["it","API-nøgle","API key","En hemmelig kode, der giver adgang til et API og bruges til afregning. Skal behandles som en adgangskode og må aldrig deles eller ligge i kode, andre kan se.",""],
 ["it","Endpoint","","En bestemt adresse i et API, man sender forespørgsler til.",""],
 ["it","HTTP og HTTPS","HyperText Transfer Protocol (Secure)","Protokollen browsere og servere bruger til at udveksle data. HTTPS er den krypterede udgave, som vises med en hængelås i browseren.",""],
-["it","URL","Uniform Resource Locator","En webadresse, fx https://azanta.ai.",""],
+["it","URL","Uniform Resource Locator, webadresse","Adressen på en side eller fil på nettet, fx https://azanta.ai/kontakt. Den består af protokollen (https://), domænet (azanta.ai) og evt. en sti (/kontakt). Tjek altid domænet, før du klikker eller logger ind, så du ikke ender på en falsk side.",""],
 ["it","JSON","JavaScript Object Notation","Udbredt tekstformat til data med felter og værdier. Det sprog de fleste API'er svarer i.",""],
 ["it","YAML","","Letlæseligt tekstformat til opsætning og metadata, fx i frontmatter i en SKILL.md.",""],
 ["it","CSV","Comma-Separated Values","Simpelt tabelformat, hvor kolonner adskilles med komma eller semikolon. Kan åbnes i Excel.",""],
@@ -291,7 +291,6 @@ const norm=s=>s.toLocaleLowerCase("da");
 const items=D.map(([k,t,f,d,e])=>({k,t,f,d,e,L:t[0].toLocaleUpperCase("da"),s:norm(t+" "+f+" "+d+" "+e)})).sort((a,b)=>a.t.localeCompare(b.t,"da",{sensitivity:"base"}));
 const ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ".split("");
 let cat="all",q="";
-try{const s=JSON.parse(localStorage.getItem("azanta-ordliste")||"{}");if(s.cat&&(s.cat==="all"||C[s.cat]))cat=s.cat}catch(e){}
 function hl(txt){const h=esc(txt);if(!q)return h;const qq=esc(q).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");return h.replace(new RegExp("("+qq+")","gi"),"<mark>$1</mark>")}
 function chips(){
 const n=k=>items.filter(i=>k==="all"||i.k===k).length;
@@ -305,9 +304,9 @@ $("#idx").innerHTML=ABC.map(L=>g[L]?`<a href="#b-${ABC.indexOf(L)}">${L}</a>`:`<
 $("#status").textContent=`${r.length} ${r.length===1?"begreb":"begreber"}`+(cat!=="all"?` i ${C[cat][0]}`:"")+(qn?` der matcher "${q.trim()}"`:"");
 $("#out").innerHTML=r.length?ABC.filter(L=>g[L]).map(L=>`<section class="grp" id="b-${ABC.indexOf(L)}"><div class="L">${L}</div><div class="list">${g[L].map(i=>`<article class="e"><h3>${hl(i.t)}</h3>${i.f?`<div class="f">${hl(i.f)}</div>`:'<div class="f"></div>'}<p>${hl(i.d)}</p>${i.e?`<p class="ex"><strong>Eksempel:</strong> ${hl(i.e)}</p>`:""}<div class="tag" style="--c:${C[i.k][1]}"><i></i>${C[i.k][0]}</div></article>`).join("")}</div></section>`).join(""):`<div class="empty">Ingen begreber matcher. Prøv et andet ord, eller vælg "Alle".</div>`;
 }
-$("#chips").addEventListener("click",ev=>{const b=ev.target.closest(".chip");if(!b)return;cat=b.dataset.k;try{localStorage.setItem("azanta-ordliste",JSON.stringify({cat}))}catch(e){}chips();render()});
-$("#q").addEventListener("input",ev=>{q=ev.target.value;render()});
-$("#clr").addEventListener("click",()=>{q="";cat="all";$("#q").value="";try{localStorage.removeItem("azanta-ordliste")}catch(e){}chips();render();$("#q").focus()});
+$("#chips").addEventListener("click",ev=>{const b=ev.target.closest(".chip");if(!b)return;cat=b.dataset.k;chips();render()});
+$("#q").addEventListener("input",ev=>{q=ev.target.value;if(q.trim()&&cat!=="all"){cat="all";chips()}render()});
+$("#clr").addEventListener("click",()=>{q="";cat="all";$("#q").value="";chips();render();$("#q").focus()});
 chips();render();
 }
 </script>
