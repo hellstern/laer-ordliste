@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azanta ordliste</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rolig opslagsbog for voksne kursister, klar og venlig
+   IDEA: et register bagerst i en fagbog, med bogstavfaner og farvede kapitelmærker
+   PICTURE: selve listen med stor søgning og kategorifaner øverst
+   COLOUR and TYPE: Azanta navy og azur på hvidt, Plus Jakarta Sans
+   LAYOUT: navy topbånd med søgning, klæbende fanerække, bogstavgrupper med hængende bogstaver */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08173d);--ink:light-dark(#0c2460,#e8eefc);--mut:light-dark(#4a5a80,#a9b7da);--line:light-dark(#dfe6f5,#1d3270);--card:light-dark(#f5f8ff,#0e2152);--az:#2484fc;--navy:#0c2460}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--navy);color:#fff}
+header h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
+header p{margin:0 0 22px;max-width:62ch;color:#c9d6f5}
+.sbox{display:flex;gap:10px;flex-wrap:wrap}
+#q{flex:1 1 280px;font:inherit;font-size:17px;padding:14px 18px;border-radius:12px;border:2px solid transparent;background:#fff;color:#0c2460;min-height:52px}
+#q:focus{outline:none;border-color:var(--az);box-shadow:0 0 0 4px rgba(36,132,252,.35)}
+.btn{font:inherit;font-weight:600;min-height:44px;padding:10px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+header .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff}
+.btn:focus-visible,.chip:focus-visible,.idx a:focus-visible{outline:3px solid var(--az);outline-offset:2px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.chip{flex:none;font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chip b{font-weight:500;color:var(--mut);font-size:13px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed=true] b{color:inherit;opacity:.75}
+.idx{display:flex;flex-wrap:wrap;gap:2px;margin-top:10px}
+.idx a{display:grid;place-items:center;min-width:32px;height:32px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.idx a:hover{background:var(--card)}
+.idx span{display:grid;place-items:center;min-width:32px;height:32px;color:var(--line);font-weight:700;font-size:14px}
+.status{color:var(--mut);font-size:14px;margin:0 0 18px}
+.grp{display:grid;grid-template-columns:72px minmax(0,1fr);gap:0 20px;border-top:1px solid var(--line);padding-top:22px;margin-bottom:28px;scroll-margin-top:150px}
+.L{font-size:48px;font-weight:800;line-height:1;color:var(--az)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.e{background:var(--card);border-radius:14px;padding:16px 18px;border:1px solid var(--line)}
+.e h3{margin:0;font-size:19px;line-height:1.25}
+.f{color:var(--mut);font-size:14px;margin:2px 0 8px}
+.e p{margin:0;font-size:16px}
+.ex{margin-top:8px!important;font-size:15px!important;color:var(--mut)}
+.ex strong{color:var(--ink);font-weight:600}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin-top:10px}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+mark{background:rgba(36,132,252,.25);color:inherit;border-radius:3px}
+.empty{padding:40px 0;color:var(--mut)}
+footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:600px){.grp{grid-template-columns:1fr}.L{font-size:36px;margin-bottom:10px}.idx{display:none}}
+@media print{header,.bar{position:static}.chips,.idx,.sbox{display:none}.e{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Ordliste til AI-forløbet</h1>
+<p>Begreber og forkortelser fra kurset, forklaret i almindeligt sprog. Søg efter et ord, eller vælg en kategori.</p>
+<div class="sbox">
+<input id="q" type="search" placeholder="Søg, fx token, NIS2 eller API" aria-label="Søg i ordlisten" autocomplete="off">
+<button class="btn" id="clr" type="button">Nulstil</button>
+</div>
+</div></header>
+<div class="bar"><div class="wrap">
+<div class="chips" id="chips" role="toolbar" aria-label="Kategorier"></div>
+<nav class="idx" id="idx" aria-label="Bogstaver"></nav>
+</div></div>
+<main class="band"><div class="wrap">
+<p class="status" id="status" aria-live="polite"></p>
+<div id="out"></div>
+</div></main>
+<footer class="band"><div class="wrap">Azanta, AI-forløbet efterår 2026. Mangler der et ord, så skriv det i Teams under Generelt, så kommer det med i næste version.</div></footer>
+<script>
+{
+const C={
+ai:["AI og sprogmodeller","#2484fc"],
+ag:["Agenter, skills og værktøjer","#7c4dff"],
+it:["IT og udvikling","#0f9db8"],
+sik:["Sikkerhed","#e0453a"],
+lov:["Lovgivning og compliance","#c27c0e"],
+etik:["Etik og ansvarlig AI","#d6417f"],
+oko:["Økonomi","#2f9e5b"],
+fo:["Forretning og konsulentarbejde","#5b6b8c"],
+cert:["Certificering og læring","#0c2460"]
+};
+const D=[
+["ai","AI","Artificial Intelligence, kunstig intelligens","Samlebetegnelse for computersystemer, der løser opgaver, som normalt kræver menneskelig intelligens, fx at forstå sprog, genkende mønstre eller træffe beslutninger.",""],
+["ai","Generativ AI","","AI der skaber nyt indhold: tekst, billeder, kode, lyd eller video. ChatGPT, Claude og Copilot er eksempler.",""],
+["ai","Machine learning","Maskinlæring","Metode hvor en computer lærer mønstre ud fra data i stedet for at blive programmeret med faste regler. Grundlaget for moderne AI.",""],
+["ai","LLM","Large Language Model, stor sprogmodel","En AI-model trænet på enorme mængder tekst, så den kan forstå og skrive sprog. Den forudsiger det mest sandsynlige næste ord (token) igen og igen.","Claude, GPT og Mistral er LLM'er."],
+["ai","Model","","Selve den trænede AI, der svarer på dine spørgsmål. Udbydere har ofte flere modeller i forskellige størrelser: store og kloge, eller små, hurtige og billige.","Anthropic har fx Opus, Sonnet og Haiku."],
+["ai","Token","","Den enhed en sprogmodel læser og skriver i. Et token er et ordstykke, typisk lidt mindre end et ord. Både pris og grænser for, hvor meget modellen kan arbejde med, måles i tokens.","Danske ord fylder ofte flere tokens end engelske."],
+["ai","Kontekstvindue","Context window","Hvor meget tekst modellen kan have i hovedet på én gang: din samtale, uploadede filer og instruktioner. Bliver vinduet fyldt, glemmer modellen det ældste.",""],
+["ai","Prompt","","Den besked eller instruktion du giver en AI. Jo tydeligere prompt med rolle, opgave, kontekst og ønsket format, jo bedre svar.",""],
+["ai","Systemprompt","System prompt","Faste instruktioner der ligger bag samtalen og styrer, hvordan modellen opfører sig, fx tone, rolle og regler. Brugeren ser dem normalt ikke.",""],
+["ai","Prompt engineering","","Kunsten at formulere prompts, så man får præcise og brugbare svar. Fx at give eksempler, dele opgaven op eller bede om et bestemt format.",""],
+["ai","Few-shot prompting","","At vise modellen et eller flere eksempler på det ønskede resultat i selve prompten, så den kan efterligne mønstret.",""],
+["ai","Ræsonnement","Reasoning, extended thinking","Når modellen tænker trin for trin, før den svarer. Giver ofte bedre svar på komplekse opgaver, men tager længere tid og bruger flere tokens.",""],
+["ai","Hallucination","","Når en AI selvsikkert finder på noget, der ikke passer, fx kilder, tal eller citater. Derfor skal vigtige svar altid tjekkes.",""],
+["ai","Træningsdata","","De data en model er lært op på. Kvalitet og skævheder i træningsdata påvirker direkte, hvad modellen kan, og hvilke fejl den laver.",""],
+["ai","Vidensgrænse","Knowledge cutoff","Det tidspunkt hvor modellens træningsdata stopper. Nyere begivenheder kender modellen kun, hvis den kan søge på nettet.",""],
+["ai","Inferens","Inference","Når en færdigtrænet model bruges til at lave et svar. Det er inferens, man betaler for, når man bruger en AI-tjeneste.",""],
+["ai","Temperatur","Temperature","Indstilling der styrer, hvor kreativ eller forudsigelig modellen er. Lav temperatur giver stabile svar, høj giver mere variation.",""],
+["ai","Multimodal","","En model der kan arbejde med flere typer input og output, fx tekst, billeder, PDF'er og lyd.",""],
+["ai","RAG","Retrieval-Augmented Generation","Teknik hvor AI'en først slår op i egne dokumenter eller en database og derefter svarer ud fra det fundne. Giver mere præcise svar og færre hallucinationer.","En chatbot der svarer ud fra virksomhedens personalehåndbog."],
+["ai","Embedding","","En måde at omsætte tekst til tal, så computeren kan finde tekster med samme betydning. Bruges bl.a. i RAG og semantisk søgning.",""],
+["ai","Fine-tuning","Finjustering","At træne en eksisterende model videre på egne data, så den bliver bedre til en bestemt opgave. Dyrere og mere krævende end god prompting eller RAG.",""],
+["ai","Open source-model","Åbne vægte, open weights","En model hvor selve modellen kan hentes og køres på egne servere. Giver kontrol over data, men kræver mere teknik.","Mistral og Llama er eksempler."],
+["ai","Lokal model","","En AI-model der kører direkte på egen computer eller server i stedet for i skyen. Kræver kraftig hardware.","Vi har valgt lokale modeller fra på kurset, fordi de kører for langsomt på almindelige computere."],
+["ai","Chatbot","","Program man kan skrive med i et samtalevindue. Moderne chatbots bygger typisk på en LLM.",""],
+["ai","Benchmark","","Standardiseret test, der bruges til at sammenligne modeller, fx på matematik, kode eller sprogforståelse.",""],
+["ag","AI-agent","Agent","En AI der selv kan planlægge og udføre flere trin for at nå et mål: søge, læse filer, bruge værktøjer og rette sig selv undervejs, i stedet for blot at svare på én besked.","OpenCode der læser en mappe med filer og laver en rapport."],
+["ag","Agentic AI","Agentisk AI","Samlebetegnelse for AI-systemer, der handler selvstændigt med agenter, værktøjer og flere trin. Giver store muligheder, men kræver styr på rettigheder og kontrol.",""],
+["ag","Skill","","En pakke med instruktioner, og evt. skabeloner og scripts, der lærer AI'en at løse en bestemt opgave på din måde. Hentes kun frem, når opgaven kræver det.","En skill der laver præsentationer i virksomhedens design."],
+["ag","SKILL.md","","Hovedfilen i en skill. En Markdown-fil med et navn og en beskrivelse øverst (frontmatter), efterfulgt af selve instruktionerne.",""],
+["ag","Markdown","","Et enkelt tekstformat, hvor man formaterer med tegn: # giver overskrift, ** giver fed og - giver punktliste. Sprogmodeller læser og skriver det rigtig godt.","Filer der ender på .md."],
+["ag","Frontmatter","","Feltet øverst i en Markdown-fil mellem to linjer med ---. Indeholder oplysninger om filen, fx navn og beskrivelse, skrevet i YAML.",""],
+["ag","MCP","Model Context Protocol","Åben standard, lanceret af Anthropic i 2024, der lader AI-modeller koble sig på andre systemer som mail, kalender, databaser og filer på en ensartet måde.",""],
+["ag","Connector","Forbindelse, integration","En kobling mellem AI'en og et andet system, fx Outlook, SharePoint eller Notion, så AI'en kan læse eller handle der. Bygger ofte på MCP.",""],
+["ag","Værktøjskald","Tool use, function calling","Når modellen beder om at bruge et værktøj, fx en websøgning, en lommeregner eller et API, og bruger resultatet i sit svar.",""],
+["ag","Subagent","","En agent som en anden agent sender afsted med en delopgave. Gør det muligt at dele store opgaver op.",""],
+["ag","Workflow","Arbejdsgang","En fast række trin, der løser en opgave. Kan automatiseres helt eller delvist med AI.",""],
+["ag","Claude","","Anthropics AI-assistent og modelfamilie. Bruges via claude.ai, desktop-app, mobil og API.",""],
+["ag","Claude Code","","Anthropics agent til programmering, der arbejder direkte i filer og terminal.",""],
+["ag","OpenCode","","Open source AI-agent med desktop-app, der kan arbejde med filer på din computer og bruge forskellige modeller.","Vi bruger OpenCode til agenter i uge 6, da agenter ikke kan bruges i gratisversionen af Claude."],
+["ag","Vibe coding","","At bygge software ved at beskrive, hvad man vil have, i almindeligt sprog og lade AI skrive koden. Udtrykket blev kendt i 2025.","Uge 5 på kurset."],
+["ag","Lovable","","Vibe coding-værktøj, hvor man bygger web-apps ved at skrive, hvad man ønsker.","Hver casegruppe har en Lovable Pro-licens."],
+["ag","Copilot","Microsoft 365 Copilot","Microsofts AI-assistent indbygget i Word, Excel, Outlook, Teams og de øvrige Office-programmer.",""],
+["ag","Artefakt","Artifact","Et færdigt stykke indhold som Claude laver ved siden af chatten, fx en side, et dokument eller en lille app, som kan gemmes og deles.",""],
+["it","API","Application Programming Interface","En fast indgang, hvor programmer kan tale sammen. Når en app bruger en AI-model bag kulissen, sker det typisk via udbyderens API.","Lærerens demo med Claude og Mistral via API i uge 5."],
+["it","API-nøgle","API key","En hemmelig kode, der giver adgang til et API og bruges til afregning. Skal behandles som en adgangskode og må aldrig deles eller ligge i kode, andre kan se.",""],
+["it","Endpoint","","En bestemt adresse i et API, man sender forespørgsler til.",""],
+["it","HTTP og HTTPS","HyperText Transfer Protocol (Secure)","Protokollen browsere og servere bruger til at udveksle data. HTTPS er den krypterede udgave, som vises med en hængelås i browseren.",""],
+["it","URL","Uniform Resource Locator","En webadresse, fx https://azanta.ai.",""],
+["it","JSON","JavaScript Object Notation","Udbredt tekstformat til data med felter og værdier. Det sprog de fleste API'er svarer i.",""],
+["it","YAML","","Letlæseligt tekstformat til opsætning og metadata, fx i frontmatter i en SKILL.md.",""],
+["it","CSV","Comma-Separated Values","Simpelt tabelformat, hvor kolonner adskilles med komma eller semikolon. Kan åbnes i Excel.",""],
+["it","HTML","HyperText Markup Language","Sproget websider er skrevet i.",""],
+["it","REST","","Almindelig måde at bygge API'er på, hvor man bruger HTTP og webadresser til at hente og sende data.",""],
+["it","SDK","Software Development Kit","Færdig værktøjspakke, der gør det nemmere for udviklere at bruge et API i et bestemt programmeringssprog.",""],
+["it","Python","","Populært programmeringssprog, meget brugt til data og AI.",""],
+["it","Cloud","Skyen","IT-ressourcer som servere, lagring og software, der leveres over internettet fra en udbyders datacenter i stedet for egne maskiner.",""],
+["it","SaaS","Software as a Service","Software man abonnerer på og bruger i browseren, i stedet for at installere den selv.","Microsoft 365, Lovable og claude.ai."],
+["it","Open source","Åben kildekode","Software hvor koden er offentlig og må bruges, ændres og deles efter en licens.",""],
+["it","Git","","Værktøj til versionsstyring, der holder styr på alle ændringer i filer, så man kan se historik og gå tilbage.",""],
+["it","GitHub","","Onlinetjeneste til at gemme og dele Git-projekter og samarbejde om kode og dokumenter.",""],
+["it","Repository","Repo","En projektmappe under versionsstyring med Git, fx på GitHub.",""],
+["it","Terminal","Kommandolinje","Tekstvindue hvor man styrer computeren ved at skrive kommandoer.",""],
+["it","Frontend og backend","","Frontend er det brugeren ser og klikker på. Backend er det bag kulissen: server, database og logik.",""],
+["it","Database","","Struktureret samling af data, som programmer kan gemme i og hente fra.",""],
+["it","Server","","En computer der leverer tjenester til andre computere over et netværk, fx en hjemmeside.",""],
+["it","Deploy","Udrulning","At sætte en app eller hjemmeside i drift, så andre kan bruge den.",""],
+["it","Rate limit","Brugsgrænse, forbrugsgrænse","Loft over hvor mange forespørgsler eller tokens man må bruge pr. tidsenhed.","Gratisplaner har lave grænser."],
+["sik","MFA","Multifaktor-godkendelse, 2FA","Login med mere end én faktor, fx adgangskode plus kode fra app på telefonen. Et af de mest effektive værn mod hacking.",""],
+["sik","Phishing","","Falske mails eller beskeder, der forsøger at lokke dig til at klikke, logge ind eller betale. AI gør dem sværere at genkende.",""],
+["sik","Social engineering","","Angreb der udnytter menneskers tillid og hjælpsomhed frem for tekniske huller, fx en falsk opringning fra \"IT-afdelingen\".",""],
+["sik","Prompt injection","","Angreb hvor skjulte instruktioner i en tekst, mail eller hjemmeside forsøger at få AI'en til at gøre noget, brugeren ikke har bedt om. Særligt vigtigt for agenter.",""],
+["sik","Jailbreak","","Forsøg på at omgå en AI-models sikkerhedsregler med snedige prompts.",""],
+["sik","Shadow AI","","Når medarbejdere bruger AI-værktøjer, som virksomheden ikke har godkendt, ofte med virksomhedens data. En af de største risici i SMV'er.",""],
+["sik","Kryptering","","At gøre data ulæselige for andre end dem med den rigtige nøgle. Beskytter data under transport (HTTPS) og ved opbevaring.",""],
+["sik","Mindst mulige rettigheder","Least privilege","Princip om at brugere, systemer og agenter kun får den adgang, de har brug for til opgaven.",""],
+["sik","Zero trust","","Sikkerhedsmodel hvor ingen enhed eller bruger stoles på automatisk. Alt skal bekræftes hver gang.",""],
+["sik","SSO","Single Sign-On","Ét login der giver adgang til mange systemer, fx med Microsoft-kontoen.",""],
+["sik","VPN","Virtual Private Network","Krypteret tunnel over internettet til fx virksomhedens netværk.",""],
+["sik","Ransomware","","Skadelig software der krypterer data og kræver løsepenge for at låse dem op.",""],
+["sik","Backup","Sikkerhedskopi","Kopi af data, så de kan gendannes efter fejl, angreb eller sletning. Bør ligge adskilt fra originalen.",""],
+["sik","Sandbox","","Afskærmet miljø, hvor software eller en agent kan køre uden at kunne skade resten af systemet.",""],
+["sik","Datalæk","Data breach","Når fortrolige eller personlige data ender hos nogen, der ikke må se dem.",""],
+["sik","Sikkerhedshændelse","Incident","En hændelse der truer eller skader sikkerheden, fx et angreb, et datalæk eller en AI der har givet skadelige svar. Skal registreres og ofte anmeldes.","Azantas hændelsesark i uge 6."],
+["lov","GDPR","General Data Protection Regulation, databeskyttelsesforordningen","EU's regler for behandling af personoplysninger. Gælder også, når man lægger persondata ind i en AI-tjeneste. Bøder kan nå 20 mio. euro eller 4 % af den globale omsætning.",""],
+["lov","Personoplysninger","Persondata","Alle oplysninger, der kan knyttes til en bestemt person, fx navn, mail, CPR-nummer eller IP-adresse.",""],
+["lov","Følsomme personoplysninger","","Særlige kategorier med ekstra beskyttelse, fx helbred, etnisk oprindelse, religion, politisk overbevisning og fagforeningsforhold.",""],
+["lov","Dataansvarlig","","Den der bestemmer, hvorfor og hvordan personoplysninger behandles. Typisk virksomheden selv.",""],
+["lov","Databehandler","","En leverandør der behandler personoplysninger på vegne af den dataansvarlige, fx en cloud- eller AI-udbyder.",""],
+["lov","Databehandleraftale","DBA, DPA","Kontrakt mellem dataansvarlig og databehandler om, hvordan data må behandles. Skal være på plads, før persondata lægges i en AI-tjeneste.",""],
+["lov","DPIA","Data Protection Impact Assessment, konsekvensanalyse","Analyse af risici for de registrerede, som kræves ved behandling med høj risiko, fx ny teknologi som AI på persondata.",""],
+["lov","Tredjelandsoverførsel","","Når persondata sendes til et land uden for EU/EØS, fx til en amerikansk cloudtjeneste. Kræver et gyldigt overførselsgrundlag.",""],
+["lov","Datatilsynet","","Den danske myndighed der fører tilsyn med GDPR.",""],
+["lov","EU AI Act","AI-forordningen","EU's lov om kunstig intelligens. Trådte i kraft 1. august 2024 og indfases gradvist. Den regulerer AI efter risiko: jo større risiko for mennesker, jo flere krav.","Gennemgået med konsulenthåndbogen på kurset."],
+["lov","Risikoniveauer","Risikoklassificering","AI Act deler AI i fire niveauer: forbudt, højrisiko, begrænset risiko (gennemsigtighedskrav) og minimal risiko.",""],
+["lov","Forbudt AI-praksis","","AI der er helt forbudt i EU, fx social scoring og manipulation, der udnytter sårbare personer. Forbuddene gælder fra 2. februar 2025. Bøder op til 35 mio. euro eller 7 % af omsætningen.",""],
+["lov","Højrisiko-AI","","AI brugt på områder med stor betydning for mennesker, fx rekruttering, kreditvurdering, uddannelse og kritisk infrastruktur. Mødes med krav om dokumentation, kvalitet og menneskeligt tilsyn.","Et CV-sorteringsværktøj er højrisiko."],
+["lov","Gennemsigtighedskrav","Begrænset risiko","Krav om at mennesker skal vide, når de taler med en AI, og at AI-genereret indhold som deepfakes skal kunne genkendes.",""],
+["lov","Udbyder","Provider","I AI Act: den der udvikler et AI-system og sætter det på markedet. Har de fleste forpligtelser.",""],
+["lov","Idriftsætter","Deployer","I AI Act: den virksomhed der tager et AI-system i brug i sin egen forretning. Har færre, men vigtige pligter.","De fleste SMV'er er idriftsættere."],
+["lov","GPAI","General-Purpose AI, AI til almen brug","AI Act's betegnelse for store generelle modeller som Claude og GPT. Udbyderne har særlige krav om dokumentation og ophavsret.",""],
+["lov","AI-færdigheder","AI literacy, artikel 4","Krav i AI Act om at virksomheder, der bruger AI, skal sikre, at medarbejderne har tilstrækkelig viden om AI. Gælder fra 2. februar 2025.",""],
+["lov","NIS2","","EU-direktiv om cybersikkerhed, i Danmark gennemført med NIS2-loven. Stiller krav om risikostyring, ledelsesansvar og indberetning af hændelser i en lang række sektorer.",""],
+["lov","Væsentlige og vigtige enheder","","NIS2's to kategorier af virksomheder, afhængigt af sektor og størrelse. Begge skal leve op til kravene, men tilsynet er forskelligt.",""],
+["lov","Hændelsesrapportering","","Under NIS2 skal væsentlige hændelser varsles inden 24 timer, anmeldes inden 72 timer og afsluttes med en rapport inden en måned.",""],
+["lov","Digital suverænitet","","At virksomheder eller lande selv har kontrol over deres data og systemer, fx ved at vælge europæiske eller open source-løsninger.",""],
+["etik","Bias","Skævhed","Systematiske skævheder i en models svar, ofte arvet fra træningsdata. Kan føre til forskelsbehandling, fx efter køn eller alder.",""],
+["etik","Ansvarlig AI","Responsible AI","At bruge AI på en måde der er lovlig, sikker, retfærdig og gennemsigtig, og hvor der altid er et menneske, der står til ansvar.",""],
+["etik","Human-in-the-loop","Menneskeligt tilsyn","Et menneske godkender eller kontrollerer AI'ens arbejde, før det får konsekvenser. Et krav for højrisiko-AI.",""],
+["etik","Forklarbarhed","Explainability","At kunne forklare, hvorfor en AI kom frem til et bestemt resultat.",""],
+["etik","Gennemsigtighed","Transparens","Åbenhed om, at og hvordan AI bruges, så de berørte kan forholde sig til det.",""],
+["etik","Deepfake","","Falsk billede, lyd eller video lavet med AI, der ligner en virkelig person eller begivenhed.",""],
+["etik","Ophavsret","Copyright","Retten til eget værk. Rejser spørgsmål både om AI-træning på andres værker og om, hvem der ejer AI-genereret indhold.",""],
+["etik","AI-politik","","Virksomhedens interne regler for brug af AI: hvilke værktøjer, hvilke data og hvem der har ansvaret.",""],
+["oko","ROI","Return on Investment","Hvor meget man får igen for en investering, typisk i procent. (Gevinst minus omkostning) delt med omkostning.",""],
+["oko","Business case","","Beslutningsgrundlag der viser omkostninger, gevinster, risici og tidsplan for et projekt. Bruges til at få et ja fra ledelsen.",""],
+["oko","Tilbagebetalingstid","Payback","Hvor lang tid der går, før en investering har tjent sig selv hjem.",""],
+["oko","TCO","Total Cost of Ownership","Den samlede pris over hele levetiden: licenser, implementering, drift, uddannelse og vedligehold, ikke kun indkøbsprisen.",""],
+["oko","KPI","Key Performance Indicator","Nøgletal der måler, om man når sine mål, fx sparede timer pr. uge eller svartid til kunder.",""],
+["oko","Drift og investering","OPEX og CAPEX","Driftsudgifter (OPEX) er løbende, fx abonnementer. Investeringer (CAPEX) er engangskøb, der afskrives over flere år.",""],
+["oko","Faste og variable omkostninger","","Faste omkostninger er de samme uanset aktivitet, fx husleje. Variable følger aktiviteten, fx forbrug af tokens.",""],
+["oko","Licens og abonnement","","Betaling for retten til at bruge software, typisk pr. bruger pr. måned.",""],
+["oko","Pris pr. token","","Sådan afregnes AI via API: man betaler for antal tokens ind og ud, ofte angivet pr. million tokens.",""],
+["oko","Timepris","","Det beløb en konsulent faktureres med pr. time.",""],
+["oko","Dækningsbidrag","DB","Omsætning minus de variable omkostninger. Viser, hvad der er tilbage til at dække faste omkostninger og overskud.",""],
+["oko","Omsætning og overskud","","Omsætning er det samlede salg. Overskud er det, der er tilbage, når alle omkostninger er betalt.",""],
+["oko","Budget","","Plan over forventede indtægter og udgifter i en periode.",""],
+["oko","Likviditet","","Hvor mange penge der er til rådighed til at betale regninger her og nu.",""],
+["fo","SMV","Små og mellemstore virksomheder","Virksomheder med under 250 ansatte. Langt de fleste danske virksomheder og en vigtig målgruppe for AI-rådgivning.",""],
+["fo","B2B","Business to Business","Salg fra virksomhed til virksomhed. Modsat B2C, salg til forbrugere.",""],
+["fo","Use case","Anvendelsestilfælde","En konkret opgave hvor AI kan skabe værdi, fx at besvare kundemails eller opsummere møder.",""],
+["fo","Behovsanalyse","","Kortlægning af kundens udfordringer, arbejdsgange og mål, før man foreslår en løsning.",""],
+["fo","Scoping","Afgrænsning","At afgrænse et projekt: hvad er med, hvad er ikke med, hvad er leverancen, og hvornår er man færdig.","Scoping-workshoppen i uge 7."],
+["fo","Interessent","Stakeholder","Alle der påvirkes af eller har indflydelse på et projekt, fx ledelse, medarbejdere, IT og kunder.",""],
+["fo","Kravspecifikation","","Dokument der beskriver, hvad en løsning skal kunne.",""],
+["fo","PoC","Proof of Concept","Lille afprøvning der viser, om en idé overhovedet kan lade sig gøre.",""],
+["fo","MVP","Minimum Viable Product","Den mindste version af et produkt, der giver værdi og kan testes af rigtige brugere.",""],
+["fo","Pilotprojekt","","Afprøvning i lille skala, fx i én afdeling, før en løsning rulles ud til alle.",""],
+["fo","Leverance","Deliverable","Det konkrete resultat man har aftalt at aflevere, fx en rapport, en prototype eller et kursus.",""],
+["fo","Change management","Forandringsledelse","Arbejdet med at få mennesker med på en forandring, så ny teknologi faktisk bliver taget i brug.",""],
+["fo","Gevinstrealisering","","At sikre og måle, at de lovede gevinster fra et projekt faktisk opnås.",""],
+["fo","Workshop","","Arbejdsmøde hvor deltagerne aktivt løser en opgave sammen, fx afklarer behov eller prioriterer use cases.",""],
+["ai","Deep learning","Dyb læring","En gren af machine learning, der bruger store neurale netværk med mange lag. Grundlaget for sprogmodeller, billedgenkendelse og tale.",""],
+["ai","AI-landkort","","Kursets oversigt over, hvordan begreberne hænger sammen: AI rummer machine learning, som rummer deep learning, som rummer generativ AI. Agentisk AI bygger ovenpå, og RPA ligger ved siden af, fordi det er faste regler.","Uge 4."],
+["ai","Parametre og vægte","","De tal en model lærer under træningen, og som afgør dens svar. Antallet af parametre bruges ofte som mål for modellens størrelse.","En model på 7 mia. parametre."],
+["ai","Kvantisering","","At gemme en models tal med lavere præcision, så den fylder mindre og kan køre på svagere hardware, mod at kvaliteten falder lidt.",""],
+["ai","Evals","Evalueringer","Et fast sæt testopgaver med forventede svar, som bruges til at måle, om en AI-løsning svarer godt nok, og om den bliver bedre eller dårligere, når man ændrer den.","20 testmails med vrede kunder og spørgsmål uden svar."],
+["ai","ChatGPT","","OpenAI's AI-assistent. Den mest kendte chatbot og ofte den, medarbejdere bruger på egen hånd.",""],
+["ai","Mistral og Le Chat","","Fransk AI-virksomhed med både åbne og lukkede modeller. Le Chat er deres chatbot. Ofte nævnt som europæisk alternativ.",""],
+["ai","DeepSeek","","Kinesisk AI-virksomhed med åbne modeller. Rejser spørgsmål om dataplacering og om, hvordan modellerne svarer på politisk følsomme emner.",""],
+["ai","Gemini","","Googles AI-assistent og modelfamilie.",""],
+["ai","Ollama og LM Studio","","Programmer til at køre åbne modeller lokalt på egen computer.","Indgår ikke længere på kurset, fordi lokale modeller kører for langsomt."],
+["ag","Tre niveauer: LLM-kald, workflow og agent","","En måde at vælge den rigtige løsning på. Et LLM-kald er én opgave ind og ét svar ud. Et workflow er faste trin, som mennesker har lagt. En agent vælger selv trinene. Vælg det enkleste niveau, der løser opgaven.",""],
+["ag","RPA","Robotic Process Automation","Software-robotter der klikker og taster efter faste regler i eksisterende systemer. Ikke AI i sig selv, men kan kombineres med AI.","Automatisk overførsel af fakturaer til økonomisystemet."],
+["ag","Rettigheder for agenter","Permissions","Opsætning af hvad en agent må og ikke må, fx læse filer, skrive filer eller køre kommandoer. I OpenCode angives det med allow (må) og deny (må ikke).",""],
+["ag","Kodeudførelse","Code execution","Når Claude selv skriver og kører kode for at regne, analysere data eller lave filer som Excel og PowerPoint. Tal fra kodeudførelse skal stadig kontrolleres.",""],
+["ag","Projects","Claude-projekter","Et arbejdsrum i Claude med egne filer, instruktioner og hukommelse. Bruges til at holde fx kunder eller opgaver adskilt.",""],
+["ag","Hukommelse","Memory","Når Claude husker oplysninger fra tidligere samtaler. Praktisk, men kan trække gamle eller forkerte detaljer med, så den skal gennemgås og rettes.",""],
+["ag","Inkognito-chat","","Samtale der ikke gemmes i historikken og ikke bruges til hukommelse.",""],
+["ag","Research","Dyb research","Funktion hvor AI'en selv laver mange søgninger, læser kilderne og skriver en samlet rapport med henvisninger.",""],
+["ag","Claude Cowork","Cowork","Anthropics betegnelse for at lade Claude arbejde selvstændigt med længere opgaver og filer. Funktionerne er nu en del af Claude.","Kurset Introduction to Claude Cowork i uge 2."],
+["it","PDF","Portable Document Format","Filformat der ser ens ud på alle enheder. Godt til at dele og printe, men sværere at redigere.","Kursets udfyldelige PDF-ark."],
+["it","ERP","Enterprise Resource Planning","Virksomhedens centrale forretningssystem til fx økonomi, lager, indkøb og ordrer.","Microsoft Dynamics, e-conomic, SAP."],
+["it","CRM","Customer Relationship Management","System til at holde styr på kunder, kontakter, salg og henvendelser.",""],
+["it","Hugging Face","","Stor onlineplatform hvor man finder og deler åbne AI-modeller og datasæt. Hent kun modeller fra officielle udgivere.",""],
+["it","GPU og VRAM","Grafikprocessor og grafikhukommelse","Den chip der regner AI-modeller hurtigt. VRAM er dens hukommelse og afgør, hvor stor en model der kan køre lokalt.",""],
+["it","PowerShell","","Windows' terminal og kommandosprog.",""],
+["it","Marp","","Værktøj der laver præsentationer ud fra Markdown-filer.",""],
+["it","Obsidian","","Noteprogram der gemmer noter som Markdown-filer i en mappe (en vault) og kan linke noter sammen.",""],
+["sik","OWASP Top 10 for LLM","","Kendt liste over de ti største sikkerhedsrisici i AI-løsninger, lavet af organisationen OWASP. Prompt injection står øverst.",""],
+["sik","Anonymisering og pseudonymisering","","Anonymisering fjerner alt, der kan føre tilbage til en person. Pseudonymisering erstatter fx navne med koder, men data er stadig persondata. Gøres helst, før data uploades til AI.",""],
+["lov","FRIA","Fundamental Rights Impact Assessment","Konsekvensanalyse for grundlæggende rettigheder efter AI Act artikel 27. Skal laves af bl.a. offentlige myndigheder og private, der leverer offentlige ydelser, før visse højrisiko-systemer tages i brug.","Kommunens ydelseskontor."],
+["lov","Bilag III","","Listen i AI Act over de områder, hvor AI er højrisiko, fx beskæftigelse, uddannelse, adgang til offentlige ydelser og kreditvurdering.",""],
+["lov","CPR-nummer","","Dansk personnummer. Må ikke lægges i AI-værktøjer uden et klart lovligt grundlag og en databehandleraftale.",""],
+["lov","Digitaliseringsstyrelsen","","Dansk myndighed med en central rolle i håndhævelsen af AI-forordningen i Danmark.",""],
+["etik","Automatiseringsbias","Automation bias","Tendensen til at stole for meget på et system og godkende dets forslag uden at tjekke dem. Gør menneskeligt tilsyn mindre effektivt.",""],
+["etik","Kildekritik","","At vurdere hvem der står bag en kilde, hvorfor den er lavet, og om tallene holder. Vigtigt ved både AI-svar og rapporter om AI.","Forventet afkast i en leverandørrapport er ikke det samme som realiseret afkast."],
+["etik","FOBO","Fear of Becoming Obsolete","Frygten for at blive overflødig på grund af AI. En vigtig faktor, når medarbejdere skal tage AI til sig.",""],
+["fo","Governance","Styring","Hvordan en virksomhed styrer sin brug af AI: hvem ejer hvad, hvem må beslutte, hvilke regler gælder, og hvordan følges der op.",""],
+["fo","AI-modenhed","","Hvor langt en virksomhed er med AI: fra spredte forsøg til fast drift med ejerskab, regler og målbare gevinster. Kan vurderes med et modenhedstjek.",""],
+["fo","Adoptionsplan","","Plan for hvordan medarbejderne kommer i gang med at bruge et nyt værktøj i praksis, fx over 90 dage med lederadfærd, træning og konkrete use cases.",""],
+["fo","70-20-10","","Tommelfingerregel for læring: ca. 70 % sker i arbejdet, 20 % gennem andre og 10 % på kurser. Bruges til at planlægge træning.",""],
+["fo","Roadmap","Køreplan","Overordnet plan over hvad der skal ske hvornår, fx de næste 12 måneders AI-indsats.",""],
+["fo","Prototype","","En tidlig, enkel udgave af en løsning, som kan vises og testes, før man bygger den rigtige.","Lovable-apps i case 5."],
+["fo","Ledelsesbrief","Ledelsesnotat","Kort notat til ledelsen med konklusion, anbefaling og beslutningsgrundlag, typisk på én side.",""],
+["fo","C-niveau","CEO, CFO, CIO, CTO","Topledelsens titler: administrerende direktør (CEO), økonomidirektør (CFO), IT-direktør (CIO) og teknologidirektør (CTO).",""],
+["fo","HR","Human Resources","Personaleafdelingen, der står for rekruttering, ansættelser og medarbejderudvikling.",""],
+["oko","CVR-nummer","","Virksomhedens registreringsnummer i Det Centrale Virksomhedsregister.",""],
+["cert","AI Fluency og de fire D'er","Delegation, Description, Discernment, Diligence","Anthropics ramme for god brug af AI: hvad man overlader til AI (delegation), hvordan man beskriver opgaven (description), hvordan man vurderer svaret (discernment) og hvordan man bruger AI ansvarligt (diligence). Eksamen bruger dem i alle domæner.",""],
+["cert","Select TWO","","Spørgsmålstype på eksamen, hvor to svar skal vælges. Begge skal være rigtige, før spørgsmålet tæller.",""],
+["cert","Læringsspor","Learning path","En samlet række kurser om et emne, fx IBM's spor om AI og agenter.",""],
+["cert","CCAO-F","","Anthropics certificering, som kurset afsluttes med. Eksamen bookes og betales med kreditkort mandag i uge 7 og tages i uge 8.",""],
+["cert","Eksamensguide","Exam guide","Anthropics officielle beskrivelse af certificeringens indhold. Kurset følger version 1.1 med seks domæner.",""],
+["cert","Domæne","","Et emneområde i eksamensguiden. Hvert domæne vægter en vis andel af spørgsmålene.",""],
+["cert","Øveeksamen","Practice test","Prøveeksamen med spørgsmål fordelt på domænerne, så man kan teste sig selv før den rigtige eksamen. Frivilligt tilbud.",""],
+["cert","Anthropic Academy","","Anthropics gratis onlinekurser om Claude og AI, som mange af jer har gennemført som forberedelse.",""]
+];
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.toLocaleLowerCase("da");
+const items=D.map(([k,t,f,d,e])=>({k,t,f,d,e,L:t[0].toLocaleUpperCase("da"),s:norm(t+" "+f+" "+d+" "+e)})).sort((a,b)=>a.t.localeCompare(b.t,"da",{sensitivity:"base"}));
+const ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ".split("");
+let cat="all",q="";
+try{const s=JSON.parse(localStorage.getItem("azanta-ordliste")||"{}");if(s.cat&&(s.cat==="all"||C[s.cat]))cat=s.cat}catch(e){}
+function hl(txt){const h=esc(txt);if(!q)return h;const qq=esc(q).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");return h.replace(new RegExp("("+qq+")","gi"),"<mark>$1</mark>")}
+function chips(){
+const n=k=>items.filter(i=>k==="all"||i.k===k).length;
+$("#chips").innerHTML=[["all","Alle","var(--ink)"],...Object.entries(C).map(([k,[l,c]])=>[k,l,c])].map(([k,l,c])=>`<button class="chip" type="button" data-k="${k}" style="--c:${c}" aria-pressed="${k===cat}">${k==="all"?"":"<i></i>"}${l}<b>${n(k)}</b></button>`).join("");
+}
+function render(){
+const qn=norm(q.trim());
+const r=items.filter(i=>(cat==="all"||i.k===cat)&&(!qn||i.s.includes(qn)));
+const g={};r.forEach(i=>(g[i.L]=g[i.L]||[]).push(i));
+$("#idx").innerHTML=ABC.map(L=>g[L]?`<a href="#b-${ABC.indexOf(L)}">${L}</a>`:`<span>${L}</span>`).join("");
+$("#status").textContent=`${r.length} ${r.length===1?"begreb":"begreber"}`+(cat!=="all"?` i ${C[cat][0]}`:"")+(qn?` der matcher "${q.trim()}"`:"");
+$("#out").innerHTML=r.length?ABC.filter(L=>g[L]).map(L=>`<section class="grp" id="b-${ABC.indexOf(L)}"><div class="L">${L}</div><div class="list">${g[L].map(i=>`<article class="e"><h3>${hl(i.t)}</h3>${i.f?`<div class="f">${hl(i.f)}</div>`:'<div class="f"></div>'}<p>${hl(i.d)}</p>${i.e?`<p class="ex"><strong>Eksempel:</strong> ${hl(i.e)}</p>`:""}<div class="tag" style="--c:${C[i.k][1]}"><i></i>${C[i.k][0]}</div></article>`).join("")}</div></section>`).join(""):`<div class="empty">Ingen begreber matcher. Prøv et andet ord, eller vælg "Alle".</div>`;
+}
+$("#chips").addEventListener("click",ev=>{const b=ev.target.closest(".chip");if(!b)return;cat=b.dataset.k;try{localStorage.setItem("azanta-ordliste",JSON.stringify({cat}))}catch(e){}chips();render()});
+$("#q").addEventListener("input",ev=>{q=ev.target.value;render()});
+$("#clr").addEventListener("click",()=>{q="";cat="all";$("#q").value="";try{localStorage.removeItem("azanta-ordliste")}catch(e){}chips();render();$("#q").focus()});
+chips();render();
+}
+</script>
+</body>
+</html>
